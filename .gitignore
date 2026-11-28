@@ -1,0 +1,27 @@
+# NEURON compiled/build files
+x86_64/
+.libs/
+*.o
+*.c
+*.so
+*.dll
+*.dylib
+special
+special.nrn
+nrnmech.dll
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# OS/editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Temporary files
+*.tmp
+*.log
