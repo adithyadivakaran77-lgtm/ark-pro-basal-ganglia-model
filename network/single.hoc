@@ -1,0 +1,99 @@
+load_file("nrngui.hoc")
+load_file("adex1.hoc")
+v_init=-70
+objref g,msnd1obj,msnd2obj,fsnobj,rand
+objref msnd1cells,msnd2cells,fsncells
+{
+	msnd1cells=new List()
+        msnd2cells=new List()
+        fsncells=new List()
+}
+
+func msnd1(){
+	msnd1cells.append($o1)
+	return msnd1cells.count()-1
+}
+func msnd2(){
+	msnd2cells.append($o1)
+	return msnd2cells.count()-1
+}
+func fsn(){
+	fsncells.append($o1)
+	return fsncells.count()-1
+}
+
+
+num_msnd1=500
+num_msnd2=500
+num_fsn=49
+
+
+
+for i=0,num_msnd1-1 {
+	msnd1obj=new msnd1adex(0.5)
+	msnd1(msnd1obj)
+}
+for i=0,num_msnd2-1 {
+	msnd2obj=new msnd2adex(0.5)
+	msnd2(msnd2obj)
+}
+for i=0,num_fsn-1 {
+	fsnobj=new fsnadex(0.5)
+	fsn(fsnobj)
+}
+
+objref	msnd1_msnd2_list
+{
+	msnd1_msnd2_list=new List()
+}
+objref	msnd2_msnd1_list
+{
+	msnd2_msnd1_list=new List()
+}
+objref	fsn_msnd1_list
+{
+	fsn_msnd1_list=new List()
+}
+objref	fsn_msnd2_list
+{
+	fsn_msnd2_list=new List()
+}
+
+
+objref ncobj
+tstop=500
+
+
+objref cvode
+cvode=new CVode()
+cvode.atol(0.0001)
+cvode_active(1)
+
+
+newPlotV()
+g=graphItem
+g.size(0,tstop,-100,50)
+g.erase_all
+g.addvar("msnd1obj.msnd1adapex.vv",2,2)
+
+newPlotV()
+g=graphItem
+g.size(0,tstop,-100,50)
+g.erase_all
+g.addvar("msnd2obj.msnd2adapex.vv",2,2)
+
+newPlotV()
+g=graphItem
+g.size(0,tstop,-100,50)
+g.erase_all
+g.addvar("fsnobj.fsnadapex.vv",2,2)
+
+
+
+run()
+print "msnd1   ",msnd1obj.msnd1adapex.count
+print "msnd2   ",msnd2obj.msnd2adapex.count
+print "fsn    ",fsnobj.fsnadapex.count
+
+
+

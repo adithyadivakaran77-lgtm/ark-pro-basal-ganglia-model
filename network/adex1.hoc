@@ -1,0 +1,410 @@
+//creating cortex template
+begintemplate cortexs
+public syn_spike_gen, dummy_spikegen
+objref syn_spike_gen,num_cortex
+
+create dummy_spikegen
+
+proc init() {
+	create dummy_spikegen
+	dummy_spikegen {
+		diam=1.2
+		syn_spike_gen=new SpikeGenerator(0.5)
+		syn_spike_gen.start=20
+		syn_spike_gen.burst_len=9
+		syn_spike_gen.fast_invl=1
+		syn_spike_gen.slow_invl=1e10
+		syn_spike_gen.end=1e5
+
+		x=y=z=0
+		
+	}
+}
+	
+endtemplate cortexs
+
+
+//creating msnd1adex template
+begintemplate msnd1adex
+public connect2target
+public msnd1, msnd1adapex, x, y, z, position,msnd1voltrecord
+create msnd1
+public msnd1adapex
+objref msnd1adapex
+
+proc init() {
+	create msnd1
+	msnd1 {
+		diam=10
+		msnd1adapex=new MSND1ADEX(0.5)
+		
+	x=y=z=0
+	define_shape()
+	}
+}
+proc position() {local i
+//		forsec all {
+			for i=0, n3d()-1 {
+				msnd1 pt3dchange(i, $1+x3d(i), $2+y3d(i), $3+z3d(i), diam3d(i))
+			}
+//		}
+	x=$1 y=$2 z=$3
+}
+
+obfunc connect2target() {localobj nc
+	msnd1 nc=new NetCon(&msnd1adapex.vv,$o1)
+	nc.threshold=10
+	if(numarg()==2) {$o2=nc}
+	return nc
+}
+endtemplate msnd1adex
+
+
+//creating msnd2adex template
+begintemplate msnd2adex
+public connect2target
+public msnd2, msnd2adapex, x, y, z, position
+create msnd2
+public msnd2adapex
+objref msnd2adapex
+
+proc init() {
+	create msnd2
+	msnd2 {
+		diam=10
+		msnd2adapex=new MSND2ADEX(0.5)
+	x=y=z=0
+	define_shape()
+	}
+}
+proc position() {local i
+//		forsec all {
+			for i=0, n3d()-1 {
+				msnd2 pt3dchange(i, $1+x3d(i), $2+y3d(i), $3+z3d(i), diam3d(i))
+			}
+//		}
+	x=$1 y=$2 z=$3
+}
+
+obfunc connect2target() {localobj nc
+	msnd2 nc=new NetCon(&msnd2adapex.vv,$o1)
+	nc.threshold=10
+	if(numarg()==2) {$o2=nc}
+	return nc
+}
+endtemplate msnd2adex
+
+
+//creating fsnadex template
+begintemplate fsnadex
+public connect2target
+public fsn, fsnadapex, x, y, z, position
+create fsn
+public fsnadapex
+objref fsnadapex
+
+proc init() {
+	create fsn
+	fsn {
+		diam=10
+		fsnadapex=new FSNADEX(0.5)
+	x=y=z=0
+	define_shape()
+	}
+}
+proc position() {local i
+//		forsec all {
+			for i=0, n3d()-1 {
+				fsn pt3dchange(i, $1+x3d(i), $2+y3d(i), $3+z3d(i), diam3d(i))
+			}
+//		}
+	x=$1 y=$2 z=$3
+}
+
+obfunc connect2target() {localobj nc
+	fsn nc=new NetCon(&fsnadapex.vv,$o1)
+	nc.threshold=10
+	if(numarg()==2) {$o2=nc}
+	return nc
+}
+endtemplate fsnadex
+
+
+//creating snradex template
+begintemplate snradex
+
+public snr, snradapex, x, y, z, position
+create snr
+public snradapex
+objref snradapex
+
+proc init() {
+	create snr
+	snr {
+		diam=10
+		snradapex=new SNRADEX(0.5)
+	x=y=z=0
+	define_shape()
+	}
+}
+proc position() {local i
+//		forsec all {
+			for i=0, n3d()-1 {
+				snr pt3dchange(i, $1+x3d(i), $2+y3d(i), $3+z3d(i), diam3d(i))
+			}
+//		}
+	x=$1 y=$2 z=$3
+}
+
+endtemplate snradex
+
+
+//creating sncadex template
+begintemplate sncadex
+
+public connect2target
+public snc, sncadapex, x, y, z, position
+create snc
+public sncadapex
+objref sncadapex
+
+proc init() {
+	create snc
+	snc {
+		diam=10
+		sncadapex=new SNCADEX(0.5)
+	x=y=z=0
+	define_shape()
+	}
+}
+proc position() {local i
+//		forsec all {
+			for i=0, n3d()-1 {
+				snc pt3dchange(i, $1+x3d(i), $2+y3d(i), $3+z3d(i), diam3d(i))
+			}
+//		}
+	x=$1 y=$2 z=$3
+}
+
+obfunc connect2target() {localobj nc
+	gpe nc=new NetCon(&sncadapex.vv,$o1)
+	nc.threshold=10
+	if(numarg()==2) {$o2=nc}
+	return nc
+}
+endtemplate sncadex
+
+
+//creating snradex template
+begintemplate gpeadex
+public connect2target
+public gpe, gpeadapex, x, y, z, position
+create gpe
+public gpeadapex
+objref gpeadapex
+
+proc init() {
+	create gpe
+	gpe {
+		diam=10
+		gpeadapex=new GPEADEX(0.5)
+	x=y=z=0
+	define_shape()
+	}
+}
+proc position() {local i
+//		forsec all {
+			for i=0, n3d()-1 {
+				gpe pt3dchange(i, $1+x3d(i), $2+y3d(i), $3+z3d(i), diam3d(i))
+			}
+//		}
+	x=$1 y=$2 z=$3
+}
+
+obfunc connect2target() {localobj nc
+	gpe nc=new NetCon(&gpeadapex.vv,$o1)
+	nc.threshold=10
+	if(numarg()==2) {$o2=nc}
+	return nc
+}
+endtemplate gpeadex
+
+
+//creating gpiadex template
+begintemplate gpiadex
+public connect2target
+public gpi, gpiadapex, x, y, z, position
+create gpi
+public gpiadapex
+objref gpiadapex
+
+proc init() {
+	create gpi
+	gpi {
+		diam=10
+		gpiadapex=new GPIADEX(0.5)
+	x=y=z=0
+	define_shape()
+	}
+}
+proc position() {local i
+//		forsec all {
+			for i=0, n3d()-1 {
+				gpi pt3dchange(i, $1+x3d(i), $2+y3d(i), $3+z3d(i), diam3d(i))
+			}
+//		}
+	x=$1 y=$2 z=$3
+}
+
+obfunc connect2target() {localobj nc
+	gpi nc=new NetCon(&gpiadapex.vv,$o1)
+	nc.threshold=10
+	if(numarg()==2) {$o2=nc}
+	return nc
+}
+endtemplate gpiadex
+
+
+//creating stnadex template
+begintemplate stnadex
+public connect2target
+public stn, stnadapex, x, y, z, position
+create stn
+public stnadapex
+objref stnadapex
+
+proc init() {
+	create stn
+	stn {
+		diam=10
+		stnadapex=new STNADEX(0.5)
+	x=y=z=0
+	define_shape()
+	}
+}
+proc position() {local i
+//		forsec all {
+			for i=0, n3d()-1 {
+				stn pt3dchange(i, $1+x3d(i), $2+y3d(i), $3+z3d(i), diam3d(i))
+			}
+//		}
+	x=$1 y=$2 z=$3
+}
+
+obfunc connect2target() {localobj nc
+	stn nc=new NetCon(&stnadapex.vv,$o1)
+	nc.threshold=10
+	if(numarg()==2) {$o2=nc}
+	return nc
+}
+endtemplate stnadex
+
+
+//creating chiadex template
+begintemplate chiadex
+public connect2target
+public chi, chiadapex, x, y, z, position
+create chi
+public chiadapex
+objref chiadapex
+
+proc init() {
+	create chi
+	chi {
+		diam=10
+		chiadapex=new CHIADEX(0.5)
+	x=y=z=0
+	define_shape()
+	}
+}
+proc position() {local i
+//		forsec all {
+			for i=0, n3d()-1 {
+				chi pt3dchange(i, $1+x3d(i), $2+y3d(i), $3+z3d(i), diam3d(i))
+			}
+//		}
+	x=$1 y=$2 z=$3
+}
+
+obfunc connect2target() {localobj nc
+	chi nc=new NetCon(&chiadapex.vv,$o1)
+	nc.threshold=10
+	if(numarg()==2) {$o2=nc}
+	return nc
+}
+endtemplate chiadex
+
+
+//creating arkadex template
+begintemplate arkadex
+public connect2target
+public ark, arkadapex, x, y, z, position
+create ark
+public arkadapex
+objref arkadapex
+
+proc init() {
+	create ark
+	ark {
+		diam=10
+		arkadapex=new ARKADEX(0.5)
+	x=y=z=0
+	define_shape()
+	}
+}
+proc position() {local i
+//		forsec all {
+			for i=0, n3d()-1 {
+				ark pt3dchange(i, $1+x3d(i), $2+y3d(i), $3+z3d(i), diam3d(i))
+			}
+//		}
+	x=$1 y=$2 z=$3
+}
+
+obfunc connect2target() {localobj nc
+	ark nc=new NetCon(&arkadapex.vv,$o1)
+	nc.threshold=10
+	if(numarg()==2) {$o2=nc}
+	return nc
+}
+endtemplate arkadex
+
+
+//creating proadex template
+begintemplate proadex
+public connect2target
+public pro, proadapex, x, y, z, position
+create pro
+public proadapex
+objref proadapex
+
+proc init() {
+	create pro
+	pro {
+		diam=10
+		proadapex=new PROADEX(0.5)
+	x=y=z=0
+	define_shape()
+	}
+}
+proc position() {local i
+//		forsec all {
+			for i=0, n3d()-1 {
+				pro pt3dchange(i, $1+x3d(i), $2+y3d(i), $3+z3d(i), diam3d(i))
+			}
+//		}
+	x=$1 y=$2 z=$3
+}
+
+obfunc connect2target() {localobj nc
+	pro nc=new NetCon(&proadapex.vv,$o1)
+	nc.threshold=10
+	if(numarg()==2) {$o2=nc}
+	return nc
+}
+endtemplate proadex
+
+
+
+
+

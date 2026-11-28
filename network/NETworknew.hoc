@@ -1,0 +1,911 @@
+load_file("nrngui.hoc")
+load_file("adex1.hoc")
+v_init=-70
+
+objref g1,g2,g3,g4,g5,g6,g7,g8,cortexobj,msnd1obj,msnd2obj,fsnobj,gpiobj,gpeobj,stnobj,sncobj,snrobj,chiobj,sncobj,arkobj,proobj ,rand
+objref cortexfile, msnd1file, msnd2file, fsnfile, gpefile, gpifile, stnfile,chifile,sncfile,arkfile,profile
+objref cortexcells,msnd1cells,msnd2cells,fsncells,gpicells,gpecells,stncells,chicells,snccells,arkcells,procells
+{
+	cortexcells=new List()
+	msnd1cells=new List()
+        msnd2cells=new List()
+        fsncells=new List()
+	gpicells=new List()
+	gpecells=new List()
+	stncells=new List()
+	chicells=new List()
+	snccells=new List()        
+	arkcells=new List()
+	procells=new List()
+	
+}
+
+func cortex(){
+	cortexcells.append($o1)
+	return cortexcells.count()-1
+}
+func msnd1(){
+	msnd1cells.append($o1)
+	return msnd1cells.count()-1
+}
+func msnd2(){
+	msnd2cells.append($o1)
+	return msnd2cells.count()-1
+}
+func fsn(){
+	fsncells.append($o1)
+	return fsncells.count()-1
+}
+func gpi(){
+	gpicells.append($o1)
+	return gpicells.count()-1
+}
+func gpe(){
+	gpecells.append($o1)
+	return gpecells.count()-1
+}
+func stn(){
+	stncells.append($o1)
+	return stncells.count()-1
+}
+func chi(){
+	chicells.append($o1)
+	return chicells.count()+1
+}
+func snc(){                                //snc added
+	snccells.append($o1)
+	return snccells.count()+1
+}
+func ark(){				  //ark added
+	arkcells.append($o1)
+	return arkcells.count()+1
+}
+func pro(){				//pro added
+	procells.append($o1)
+	return procells.count()+1
+}
+	
+// number of neurons used
+num_cortex=10
+num_msnd1=392
+num_msnd2=504
+num_fsn=338
+num_gpi=500
+num_gpi_d1=250
+num_gpi_d2=250
+num_gpe=883
+num_stn=273
+num_chi=25                               //chi added
+num_snc=50                               //snc added
+num_ark=10				 //ark added
+num_pro=50				 //pro added
+
+
+//convergence-divergence ratio
+r_msnd1_msnd1=364
+r_msnd2_msnd1=84
+r_msnd1_msnd2=392
+r_msnd2_msnd2=504
+r_msnd1_fsn=16
+r_fsn_msnd1=338
+r_msnd2_fsn=16
+r_fsn_msnd2=338
+r_gpi_msnd1=392
+r_msnd2_gpe=226
+r_gpe_gpe=2
+r_gpi_gpe=2
+r_gpe_stn=273
+r_stn_gpe=883
+r_gpi_stn=2
+r_chi_msnd1=200    // each MSND1 receives ~200 ChI inputs (range 50–1000)                       chi added
+r_chi_msnd2 = 200    // each MSND2 receives ~200 ChI inputs (range 50–1000)
+r_chi_fsn   = 40     // FS interneurons receive fewer direct ChI inputs (range 10–200)
+r_chi_gpe   = 10     // sparse ChI→GPe connectivity (range 0–50)
+r_chi_gpi   = 6      // very sparse ChI→GPi (range 0–30)
+r_chi_stn   = 2      // minimal ChI→STN direct connection (range 0–10)
+r_snc_msnd1 = 12    // ≈11.5                                                                       snc added
+r_snc_msnd2 = 10    // ≈9.9–10
+r_snc_fsn   = 5     // ≈4.4–4.5
+r_snc_chi   = 12    // strong DA innervation of ChIs
+r_pro_ark    =  8        // each ARK receives ~8 PRO inputs
+r_pro_pro    = 5         // each PRO receives ~5 PRO inputs
+r_stn_pro    = 68          // each PRO receives ~68 STN inputs
+r_msnd1_ark  = 4          // each ARK receives ~4 dMSN inputs
+r_msnd2_pro  = 101     // each PRO receives ~101 iMSN inputs
+r_msnd2_ark  = 25      // each ARK receives ~25 iMSN inputs
+
+
+for i=0,num_cortex-1 {
+	cortexobj=new cortexs(0.5)
+	cortex(cortexobj)
+}
+for i=0,num_msnd1-1 {
+	msnd1obj=new msnd1adex(0.5)
+	msnd1(msnd1obj)
+}
+for i=0,num_msnd2-1 {
+	msnd2obj=new msnd2adex(0.5)
+	msnd2(msnd2obj)
+}
+for i=0,num_fsn-1 {
+	fsnobj=new fsnadex(0.5)
+	fsn(fsnobj)
+}
+for i=0,num_gpi-1 {
+	gpiobj=new gpiadex(0.5)
+	gpi(gpiobj)
+}
+for i=0,num_gpe-1 {
+	gpeobj=new gpeadex(0.5)
+	gpe(gpeobj)
+}
+for i=0,num_stn-1 {
+	stnobj=new stnadex(0.5)
+	stn(stnobj)
+}
+for i=0,num_chi-1 {
+        chiobj=new chiadex(0.5)
+        chi(chiobj)
+}
+for i=0,num_snc-1 {
+        sncobj=new sncadex(0.5)
+        snc(sncobj)                     //snc added
+}
+for i=0,num_ark-1 {
+        arkobj=new arkadex(0.5)
+        ark(arkobj)			//ark added
+}
+for i=0,num_pro-1 {
+        proobj=new proadex(0.5)
+        pro(proobj)			//pro added
+}
+
+/*
+for i=0,num_msnd1-2 {
+	msnd1cells.object(i).msnd1voltrecord.record(&msnd1cells.object(i).msnd1adapex.vv)
+}
+for i=0,num_msnd2-2 {
+	msnd2cells.object(i).msnd2voltrecord.record(&msnd2cells.object(i).msnd2adapex.vv)
+}
+for i=0,num_fsn-2 {
+	fsncells.object(i).fsnvoltrecord.record(&fsncells.object(i).fsnadapex.vv)
+}
+for i=0,num_gpi-2 {
+	gpicells.object(i).gpivoltrecord.record(&gpicells.object(i).gpiadapex.vv)
+}
+for i=0,num_gpe-2 {
+	gpecells.object(i).gpevoltrecord.record(&gpecells.object(i).gpeadapex.vv)
+}
+for i=0,num_stn-2 {
+	stncells.object(i).stnvoltrecord.record(&stncells.object(i).stnadapex.vv)
+}
+for i=0,num_chi-2 {
+	chicells.object(i).chivoltrecord.record(&chicells.object(i).chiadapex.vv)
+}
+for i=0,num_snc-2 {
+	snccells.object(i).sncvoltrecord.record(&snccells.object(i).sncadapex.vv)
+}
+for i=0,num_ark-2 {
+	arkcells.object(i).arkvoltrecord.record(&arkcells.object(i).arkadapex.vv)
+}
+for i=0,num_pro-2 {
+	procells.object(i).provoltrecord.record(&procells.object(i).proadapex.vv)
+		
+}*/
+// for recording the vector
+
+objref tvec, idvec, msnd1_tvec, msnd1_idvec, msnd1cells_tvec,msnd1cells_idvec, msnd2_tvec, msnd2_idvec, msnd2cells_tvec, msnd2cells_idvec,fsn_tvec, fsn_idvec, fsncells_tvec, fsncells_idvec,gpi_tvec, gpi_idvec, gpicells_tvec,gpicells_idvec,gpe_tvec, gpe_idvec,gpecells_tvec,gpecells_idvec,stn_tvec, stn_idvec, stncells_tvec,stncells_idvec,chi_tvec, chi_idvec, chicells_tvec, chicells_idvec,snc_tvec, snc_idvec, snccells_tvec, snccells_idvec,arkcells_tvec, arkcells_idvec, procells_tvec, procells_idvec, r
+proc spikerecord() {localobj nc, nc_msnd1, nc_msnd2, nc_fsn, nc_gpi, nc_gpe, nc_stn, nc_chi ,nc_snc,nil
+
+
+	tvec=new Vector()
+	idvec=new Vector()
+	msnd1cells_tvec=new Vector()
+	msnd1cells_idvec=new Vector()
+	msnd2cells_tvec=new Vector()
+	msnd2cells_idvec=new Vector()
+	fsncells_tvec=new Vector()
+	fsncells_idvec=new Vector()
+	gpicells_tvec=new Vector()
+	gpicells_idvec=new Vector()
+	gpecells_tvec=new Vector()
+	gpecells_idvec=new Vector()
+	stncells_tvec=new Vector()
+	stncells_idvec=new Vector()
+	chicells_tvec=new Vector()
+	chicells_idvec=new Vector()
+	snccells_tvec=new Vector()
+	snccells_idvec=new Vector()
+	arkcells_tvec=new Vector()
+	arkcells_idvec=new Vector()
+	procells_tvec=new Vector()
+	procells_idvec=new Vector()
+
+
+	for i=0, msnd1cells.count()-1 {
+		nc_msnd1=msnd1cells.object(i).connect2target(nil)
+		nc_msnd1.record(msnd1cells_tvec, msnd1cells_idvec, i)
+	}
+	
+	for i=0, msnd2cells.count()-1 {
+		nc_msnd2=msnd2cells.object(i).connect2target(nil)
+		nc_msnd2.record(msnd2cells_tvec, msnd2cells_idvec, i)
+	}
+	
+
+	for i=0, fsncells.count()-1 {
+		nc_fsn=fsncells.object(i).connect2target(nil)
+		nc_fsn.record(fsncells_tvec, fsncells_idvec, i)
+	}
+
+	for i=0, gpicells.count()-1 {
+		nc_gpi=gpicells.object(i).connect2target(nil)
+		nc_gpi.record(gpicells_tvec, gpicells_idvec, i)
+	}
+
+	for i=0, gpecells.count()-1 {
+		nc_gpe=gpecells.object(i).connect2target(nil)
+		nc_gpe.record(gpecells_tvec, gpecells_idvec, i)
+	}
+
+	for i=0, stncells.count()-1 {
+		nc_stn=stncells.object(i).connect2target(nil)
+		nc_stn.record(stncells_tvec, stncells_idvec, i)
+	}
+	for i=0, chicells.count()-1 {
+		nc_chi=chicells.object(i).connect2target(nil)
+		nc_chi.record(chicells_tvec, chicells_idvec, i)
+	}
+	
+	for i=0, snccells.count()-1 {
+		nc_snc=snccells.object(i).connect2target(nil)
+		nc_snc.record(snccells_tvec, snccells_idvec, i)
+	}
+	for i=0, arkcells.count()-1 {
+		nc_ark=arkcells.object(i).connect2target(nil)
+		nc_ark.record(arkcells_tvec, arkcells_idvec, i)
+	}
+	for i=0, procells.count()-1 {
+		nc_pro=procells.object(i).connect2target(nil)
+		nc_pro.record(procells_tvec, procells_idvec, i)
+	}
+
+}
+//spikerecord()
+
+objref cortex_msnd1_list
+{
+	cortex_msnd1_list=new List()
+}
+objref	cortex_msnd2_list
+{
+	cortex_msnd2_list=new List()
+}
+objref	cortex_fsn_list
+{
+	cortex_fsn_list=new List()
+}
+objref	cortex_stn_list
+{
+	cortex_stn_list=new List()
+}
+objref	msnd1_msnd1_list
+{
+	msnd1_msnd1_list=new List()
+}
+objref	msnd1_msnd2_list
+{
+	msnd1_msnd2_list=new List()
+}
+objref	msnd2_msnd1_list
+{
+	msnd2_msnd1_list=new List()
+}
+objref	msnd2_msnd2_list
+{
+	msnd2_msnd2_list=new List()
+}
+objref	fsn_msnd1_list
+{
+	fsn_msnd1_list=new List()
+}
+objref	fsn_msnd2_list
+{
+	fsn_msnd2_list=new List()
+}
+objref	msnd1_fsn_list
+{
+	msnd1_fsn_list=new List()
+}
+objref	msnd2_fsn_list
+{
+	msnd2_fsn_list=new List()
+}
+objref	msnd1_gpi_list
+{
+	msnd1_gpi_list=new List()
+}
+objref	msnd2_gpe_list
+{
+	msnd2_gpe_list=new List()
+}
+objref	gpe_gpe_list
+{
+	gpe_gpe_list=new List()
+}
+objref	gpe_gpi_list
+{
+	gpe_gpi_list=new List()
+}
+objref  gpe_stn_list
+{
+	gpe_stn_list=new List()
+}
+objref  stn_gpe_list
+{
+	stn_gpe_list=new List()
+}
+objref  stn_stn_list
+{
+	stn_stn_list=new List()
+}
+objref  stn_gpi_list
+{
+	stn_gpi_list=new List()
+}
+objref  cortex_chi_list              //cholinergic connections
+{
+	cortex_chi_list=new List()
+}
+objref  chi_msnd1_list
+{
+	chi_msnd1_list=new List()
+}
+objref  chi_msnd2_list
+{
+	chi_msnd2_list=new List()
+}
+objref  chi_fsn_list
+{
+	chi_fsn_list=new List()
+}
+objref  gpe_chi_list
+{
+	gpe_chi_list=new List()
+}
+objref  snc_msnd1_list               //snc added
+{
+	snc_msnd1_list=new List()
+}
+objref  snc_msnd2_list
+{
+	snc_msnd2_list=new List()
+}
+objref  snc_fsn_list
+{
+	snc_fsn_list=new List()
+}
+objref  snc_chi_list
+{
+	snc_chi_list=new List()
+}
+objref  pro_ark_list			//pro added
+{
+	pro_ark_list=new List()
+}
+objref  pro_pro_list
+{
+	pro_pro_list=new List()
+}
+objref  msnd1_ark_list 
+{
+	msnd1_ark_list = new List()
+}
+objref  msnd2_pro_list 
+{
+	msnd2_pro_list = new List()
+}
+objref  stn_pro_list 
+{
+	stn_pro_list = new List()
+}
+
+rand=new Random(5915587277,13)
+
+// Basal ganglia network connection
+
+proc cortex_conn() {
+//  cortex connect to msnd1
+            for i=0, num_msnd1-1{
+                       for j=0, num_cortex-1{
+                                    r1=int(rand.discunif(0,num_cortex-1))
+                cortex_msnd1_list.append(new NetCon(cortexcells.object(r1).syn_spike_gen,msnd1cells.object(i).msnd1adapex,-20,0.000,1e-01))
+                //print "cortex  ",j,"---  msnd1  ",i
+                             }
+                    }
+                  
+
+            for i=0, num_msnd2-1{
+                       for j=0, num_cortex-1{
+                                    r2=int(rand.discunif(0,num_cortex-1))
+                cortex_msnd2_list.append(new NetCon(cortexcells.object(r2).syn_spike_gen,msnd2cells.object(i).msnd2adapex,-20,0.000,1e-01))
+               // print "cortex  ",j,"---  msnd2  ",i
+                             }
+                    }
+                  
+            for i=0, num_fsn-1{
+                       for j=0, num_cortex-1{
+                                    r3=int(rand.discunif(0,num_cortex-1))
+                cortex_fsn_list.append(new NetCon(cortexcells.object(r3).syn_spike_gen,fsncells.object(i).fsnadapex,-20,0.000,1e-01))
+                //print "cortex  ",j,"---  fsn  ",i
+                             }
+                    }
+	
+            for i=0, num_stn-1{
+                       for j=0, num_cortex-1{
+                                    r4=int(rand.discunif(0,num_cortex-1))
+                cortex_stn_list.append(new NetCon(cortexcells.object(r4).syn_spike_gen,stncells.object(i).stnadapex,-20,0.000,1e-01))
+                //print "cortex  ",j,"---  fsn  ",i
+                             }
+                    }
+            
+            for i=0, num_chi-1{                                                                                                           //cholinergic added
+                       for j=0, num_cortex-1{
+                                    r4=int(rand.discunif(0,num_cortex-1))
+                cortex_chi_list.append(new NetCon(cortexcells.object(r4).syn_spike_gen,chicells.object(i).chiadapex,-20,0.000,1e-01))
+                //print "cortex  ",j,"---  chi  ",i
+                             }
+                    }      
+}
+
+proc msnd1_msnd1() {				//r_msnd1_msnd1=364		1:364
+            for i=0, num_msnd1-1{
+                       for j=0, r_msnd1_msnd1-1{
+                                    r5=int(rand.discunif(0,num_msnd1-1))
+                msnd1_msnd1_list.append(new NetCon(msnd1cells.object(i).msnd1adapex,msnd1cells.object(r5).msnd1adapex,-20,0.000,1e-02))
+               // print "msnd1  ",j,"---  msnd1  ",i 
+                             }
+                    }
+                  
+}
+
+proc msnd1_msnd2() {				//r_striatum_msnd1=84		84:1
+            for i=0, num_msnd2-1{
+                       for j=0, r_msnd2_msnd1-1{
+                                    r6=int(rand.discunif(0,num_msnd1-1))
+                msnd1_msnd2_list.append(new NetCon(msnd1cells.object(r6).msnd1adapex,msnd2cells.object(i).msnd2adapex,-20,0.000,1e-02))
+               // print "msnd1  ",j,"---  msnd2  ",i 
+                             }
+                    }
+                  
+            for i=0, num_msnd1-1{			//r_msnd1_striatum=392		392:1
+                       for j=0, r_msnd1_msnd2-1{
+                                    r7=int(rand.discunif(0,num_msnd2-1))
+                msnd2_msnd1_list.append(new NetCon(msnd2cells.object(r7).msnd2adapex,msnd1cells.object(i).msnd1adapex,-20,0.000,1e-02))
+                //print "msnd2  ",j,"---  msnd1  ",i 
+                             }
+                    }
+                  
+}
+
+proc msnd2_msnd2() {				//r_striatum_striatum=504		504:1
+
+            for i=0, num_msnd2-1{
+                       for j=0, r_msnd2_msnd2-1{
+                                    r8=int(rand.discunif(0,num_msnd2-1))
+                msnd2_msnd2_list.append(new NetCon(msnd2cells.object(r8).msnd2adapex,msnd2cells.object(i).msnd2adapex,-20,0.000,1e-02))
+              //  print "msnd2  ",j,"---  msnd2  ",i 
+                             }
+                    }
+                  
+}
+
+proc msnd1_fsn() {				//r_msnd1_fsn=16		16:1
+
+            for i=0, num_msnd1-1{
+                       for j=0, r_msnd1_fsn-1{
+                                    r9=int(rand.discunif(0,num_fsn-1))
+                msnd1_fsn_list.append(new NetCon(fsncells.object(r9).fsnadapex,msnd1cells.object(i).msnd1adapex,-20,0.000,1e-02))
+               // print "fsn  ",j,"---  msnd1  ",i 
+                             }
+                    } 
+
+            for i=0, num_fsn-1{			//r_fsn_msnd1=338			1:338
+                       for j=0,  r_fsn_msnd1-1{
+                                    r10=int(rand.discunif(0,num_msnd1-1))
+                fsn_msnd1_list.append(new NetCon(fsncells.object(i).fsnadapex,msnd1cells.object(r10).msnd1adapex,-20,0.000,1e-02))
+               // print "fsn  ",i,"---  msnd1  ",j 
+                             }
+                    }
+                  
+}
+
+proc msnd2_fsn() {
+						//r_striatum_fsn=16			16:1
+            for i=0, num_msnd2-1{
+                       for j=0, r_msnd2_fsn-1{
+                                    r11=int(rand.discunif(0,num_fsn-1))
+               msnd2_fsn_list.append(new NetCon(fsncells.object(r11).fsnadapex,msnd2cells.object(i).msnd2adapex,-20,0.000,1e-02))
+              //  print "fsn  ",j,"---  msnd2  ",i
+                             }
+                    }
+                  
+				//r_fsn_striatum=338			1:338
+            for i=0, num_fsn-1{
+                       for j=0, r_fsn_msnd2-1{
+                                    r12=int(rand.discunif(0,num_msnd2-1))
+                fsn_msnd2_list.append(new NetCon(fsncells.object(i).fsnadapex,msnd2cells.object(r12).msnd2adapex,-20,0.000,1e-02))
+             //   print "fsn  ",i,"---  msnd2  ",j 
+                             }
+                    }
+                  
+}
+/*
+proc msnd1_gpi() {					//r_gpi_msnd1=392		392:1
+	for i=0, num_gpi_d1-1{
+		for j=0, r_gpi_msnd1-1{
+			r13=int(rand.discunif(0,num_msnd1-1))
+			msnd1_gpi_list.append(new NetCon(msnd1cells.object(r13).msnd1adapex,gpicells.object(i).gpiadapex,-20,0.000,1e-02))
+		//print"gpi ",i, " striatum ",r1
+		}
+	}
+}
+*/
+proc msnd2_gpe() {					//r_striatum_gpe=226		1:226
+	for i=0, num_msnd2-1{
+		for j=0, r_msnd2_gpe-1{
+			r14=int(rand.discunif(0,num_gpe-1))
+			msnd2_gpe_list.append(new NetCon(msnd2cells.object(i).msnd2adapex,gpecells.object(r14).gpeadapex,-20,0.000,1e-02))
+		//print"stria ",i, " gpe ",r1
+		}
+	}
+}
+
+
+proc gpe_gpe_stn_stn() {				//r_gpe_gpe=2			2:1
+	for i=0, num_gpe-1{
+		for j=0, r_gpe_gpe-1{
+			r15=int(rand.discunif(0,num_gpe-1))
+			gpe_gpe_list.append(new NetCon(gpecells.object(i).gpeadapex,gpecells.object(r15).gpeadapex,-20,0.000,1e-02))
+		}
+	}
+
+	for i=0, num_stn-1{
+		//for j=0, num_stn-1{
+			r15=int(rand.discunif(0,num_stn-1))
+			stn_stn_list.append(new NetCon(stncells.object(i).stnadapex,stncells.object(r15).stnadapex,-20,0.000,1e-01))
+		//}
+	}
+}
+
+proc gpe_gpi() {					//r_gpi_gpe=2			2:1
+	for i=0, num_gpi_d2-1{
+		for j=0, r_gpi_gpe-1{
+			r16=int(rand.discunif(0,num_gpe-1))
+			gpe_gpi_list.append(new NetCon(gpecells.object(r16).gpeadapex,gpicells.object(i).gpiadapex,-20,0.000,1e-02))
+		//print"stria ",i, " gpe ",r1
+		}
+	}
+}
+
+proc gpe_stn() {						//r_gpe_stn=275       		1:275
+	for i=0, num_gpe-1{
+		for j=0, r_gpe_stn-1{
+			r17=int(rand.discunif(0,num_stn-1))
+			gpe_stn_list.append(new NetCon(gpecells.object(i).gpeadapex,stncells.object(r17).stnadapex,-20,0.000,1e-02))
+
+			}
+		}
+}
+
+proc gpe_chi() {						//r_gpe_chi=275       		2:1                                     chi added
+	for i=0, num_gpe-1{
+		for j=0, r_gpe_chi-1{
+			r17=int(rand.discunif(0,num_chi-1))
+			gpe_chi_list.append(new NetCon(gpecells.object(i).gpeadapex,chicells.object(r17).chiadapex,-20,0.000,1e-02))
+
+			}
+		}
+}
+
+proc stn_gpe()	{							//r_stn_gpe=883     883:1
+	for i=0, num_stn-1{
+		for j=0, r_stn_gpe-1{
+			r18=int(rand.discunif(0,num_gpe-1))
+			stn_gpe_list.append(new NetCon(stncells.object(i).stnadapex,gpecells.object(r18).gpeadapex,-20,0.000,1e-01))
+			}
+		}
+	}
+
+proc stn_gpi() {							//r_gpi_stn=2     2:1
+	for i=0, num_stn-1{
+		for j=0, r_gpi_stn-1{
+			r19=int(rand.discunif(0,num_gpi_d2-1))
+			stn_gpi_list.append(new NetCon(stncells.object(i).stnadapex,gpicells.object(r19).gpiadapex,-20,0.000,1e-01))
+		}
+	}
+}
+
+proc chi_msnd1() {							//r_chi_msnd1=2     10:1                                              chI added
+	for i=0, num_chi-1{
+		for j=0, r_msnd1_chi-1{
+			r19=int(rand.discunif(0,num_msnd1_d2-1))
+			chi_msnd1_list.append(new NetCon(chicells.object(i).chiadapex,msnd1cells.object(r19).msnd1adapex,-20,0.000,1e-01))
+		}
+	}
+}
+
+proc chi_msnd2() {							//r_chi_msnd2=2     10:1
+	for i=0, num_chi-1{
+		for j=0, r_msnd2_chi-1{
+			r19=int(rand.discunif(0,num_msnd2_d2-1))
+			chi_msnd2_list.append(new NetCon(chicells.object(i).chiadapex,msnd2cells.object(r19).msnd2adapex,-20,0.000,1e-01))
+		}
+	}
+}
+
+proc chi_fsn() {							//r_chi_fsn=2     5:1
+	for i=0, num_chi-1{
+		for j=0, r_fsn_chi-1{
+			r19=int(rand.discunif(0,num_fsn_d2-1))
+			chi_fsn_list.append(new NetCon(chicells.object(i).chiadapex,fsncells.object(r19).fsnadapex,-20,0.000,1e-01))
+		}
+	}
+}
+
+proc snc_msnd1() {							// r_snc_msnd1 = 12   12:1                                               snc added
+	for i=0, num_snc-1{
+		for j=0, r_msnd1_snc-1{
+			r19=int(rand.discunif(0,num_msnd1_d2-1))
+			snc_msnd1_list.append(new NetCon(snccells.object(i).sncadapex,msnd1cells.object(r19).msnd1adapex,-20,0.000,1e-01))
+		}
+	}
+}
+
+proc snc_msnd2() {							// r_snc_msnd2 = 10   10:1
+	for i=0, num_snc-1{
+		for j=0, r_msnd2_snc-1{
+			r19=int(rand.discunif(0,num_msnd2_d2-1))
+			snc_msnd2_list.append(new NetCon(snccells.object(i).sncadapex,msnd2cells.object(r19).msnd2adapex,-20,0.000,1e-01))
+		}
+	}
+}
+
+proc snc_fsn() {							// r_snc_fsn = 5      5:1
+	for i=0, num_snc-1{
+		for j=0, r_fsn_snc-1{
+			r19=int(rand.discunif(0,num_fsn_d2-1))
+			snc_fsn_list.append(new NetCon(snccells.object(i).sncadapex,fsncells.object(r19).fsnadapex,-20,0.000,1e-01))
+		}
+	}
+}
+
+proc snc_chi() {							// r_snc_chi = 12     12:1
+	for i=0, num_snc-1{
+		for j=0, r_chi_snc-1{
+			r19=int(rand.discunif(0,num_chi_d2-1))
+			snc_chi_list.append(new NetCon(snccells.object(i).sncadapex,chicells.object(r19).chiadapex,-20,0.000,1e-01))
+		}
+	}
+}
+
+proc pro_ark() {							// r_pro_ark = 8   
+	for i=0, num_pro-1{
+		for j=0, r_ark_pro-1{
+			r19=int(rand.discunif(0,num_ark_d2-1))
+			pro_ark_list.append(new NetCon(procells.object(i).proadapex,arkcells.object(r19).arkadapex,-20,0.000,1e-01))
+		}
+	}
+}
+
+proc pro_pro() {							// r_pro_pro = 5  
+	for i=0, num_pro-1{
+		for j=0, r_pro_pro-1{
+			r19=int(rand.discunif(0,num_pro_d2-1))
+			pro_pro_list.append(new NetCon(procells.object(i).proadapex,procells.object(r19).proadapex,-20,0.000,1e-01))
+		}
+	}
+}
+
+proc msnd1_ark() {							// r_msnd1_ark = 4     
+	for i=0, num_msnd1-1{
+		for j=0, r_ark_msnd1-1{
+			r19=int(rand.discunif(0,num_ark_d2-1))
+			msnd1_ark_list.append(new NetCon(msnd1cells.object(i).msnd1adapex,arkcells.object(r19).arkadapex,-20,0.000,1e-01))
+		}
+	}
+}
+
+proc msnd2_pro() {							// r_msnd2_pro =101     
+	for i=0, num_msnd2-1{
+		for j=0, r_pro_msnd2-1{
+			r19=int(rand.discunif(0,num_pro_d2-1))
+			msnd2_pro_list.append(new NetCon(msnd2cells.object(i).msnd2adapex,procells.object(r19).proadapex,-20,0.000,1e-01))
+		}
+	}
+}
+
+proc stn_pro() {							// r_stn_pro = 68    
+	for i=0, num_stn-1{
+		for j=0, r_pro_stn-1{
+			r19=int(rand.discunif(0,num_pro_d2-1))
+			stn_pro_list.append(new NetCon(stncells.object(i).stnadapex,procells.object(r19).proadapex,-20,0.000,1e-02))
+		}
+	}
+}
+
+
+
+cortex_conn()
+msnd1_msnd1()
+msnd1_msnd2()
+msnd2_msnd2()
+msnd1_fsn()
+msnd2_fsn()
+//msnd1_gpi()
+msnd2_gpe()
+gpe_gpe_stn_stn()
+gpe_gpi()
+gpe_stn()
+stn_gpe()
+stn_gpi()
+gpe_chi()
+chi_msnd1()
+chi_msnd2()
+chi_fsn()
+snc_msnd1()
+snc_msnd2()
+snc_fsn()
+snc_chi()
+pro_ark()
+pro_pro()
+msnd1_ark()
+msnd2_pro()
+stn_pro()
+tstop=500
+
+objref cvode
+cvode=new CVode()
+cvode.atol(0.001)
+cvode.use_daspk(1)
+cvode_active(1)
+//for ploting the activity of each neuron
+
+/*
+newPlotV()
+g1=graphItem
+g1.size(0,tstop,-100,50)
+g1.erase_all
+for i=0,num_msnd1-2{
+g1.addvar("msnd1cells.object(i).msnd1adapex.vv",2,2)
+}
+
+
+newPlotV()
+g2=graphItem
+g2.size(0,tstop,-100,50)
+g2.erase_all
+for i=0,num_msnd2-2{
+g2.addvar("msnd2cells.object(i).msnd2adapex.vv",2,2)
+}
+
+
+newPlotV()
+g3=graphItem
+g3.size(0,tstop,-100,50)
+g3.erase_all
+for i=0,num_fsn-2 {
+g3.addvar("fsncells.object(i).fsnadapex.vv",2,2)
+}
+
+
+newPlotV()
+g4=graphItem
+g4.size(0,tstop,-100,50)
+g4.erase_all
+g4.addvar("gpiobj.gpiadapex.vv",2,2)
+
+
+newPlotV()
+g5=graphItem
+g5.size(0,tstop,-100,50)
+g5.erase_all
+
+g5.addvar("gpeobj.gpeadapex.vv",2,2)
+
+newPlotV()
+g6=graphItem
+g6.size(0,tstop,-100,50)
+g6.erase_all
+
+g6.addvar("stnobj.stnadapex.vv",2,2)
+
+newPlotV()
+g6=graphItem
+g6.size(0,tstop,-100,50)
+g6.erase_all
+
+g6.addvar("chiobj.chiadapex.vv",2,2)
+
+newPlotV()
+g6=graphItem
+g6.size(0,tstop,-100,50)
+g6.erase_all
+
+g6.addvar("sncobj.sncadapex.vv",2,2)
+*/
+
+newPlotV()
+g8=graphItem
+g8.size(0,tstop,-100,50)
+g8.erase_all
+
+g8.addvar("arkcells.object(i).arkadapex.vv",2,2)
+
+newPlotV()
+g9=graphItem
+g9.size(0,tstop,-100,50)
+g9.erase_all
+
+g9.addvar("procells.object(i).proadapex.vv",2,2)
+
+spikerecord()        // added
+run()
+
+// for rasterplot
+/*
+objref sum_vec, g9, g10, g11, g12, g13, g14
+g13=new Graph()
+g14=new Graph()
+g13.size(-200,500,-1,  num_gpe)
+g14.size(-200,500,-1,  num_stn)
+sum_vec=new Vector()
+
+strdef label1, label2
+label1="gpe Neuron Spikes"
+
+sprint(label2,"%s",label1)
+
+g13.beginline(label2,2,2)
+
+label1="stn Neuron Spikes"
+
+sprint(label2,"%s",label1)
+
+g14.beginline(label2,2,2)
+
+objref gpecells_raster, stncells_raster
+{
+	gpecells_raster=new File()
+	stncells_raster=new File()
+}
+
+gpecells_raster.wopen("store_Raster_gpe.dat")
+stncells_raster.wopen("store_Raster_stn.dat")
+
+for o=0, gpecells_tvec.size()-1 {
+	g13.mark(gpecells_tvec.x[o],gpecells_idvec.x[o],"|",6,2,2)
+}
+
+for p=0, stncells_tvec.size()-1 {
+	g14.mark(stncells_tvec.x[p],stncells_idvec.x[p],"|",6,2,2)
+
+}
+*/
+
+print "gpe    ",gpecells_tvec.size()
+print "gpi    ",gpicells_tvec.size()
+print "stn    ",stncells_tvec.size()
+print "chi    ",stncells_tvec.size()  //chi added
+print "chi    ",snccells_tvec.size()  //snc added
+print "ark    ",arkcells_tvec.size()  //ark added
+print "pro    ",procells_tvec.size()  //pro added
+
+/*
+print "msnd1   ",msnd1cells.object(i).msnd1adapex.count
+print "msnd2   ",msnd2cells.object(i).msnd2adapex.count
+print "fsn    ",fsncells.object(i).fsnadapex.count
+print "gpi    ",gpicells.object(i).gpiadapex.count
+print "gpe    ",gpecells.object(i).gpeadapex.count
+print "stn    ",stncells.object(i).stnadapex.count
+*/
