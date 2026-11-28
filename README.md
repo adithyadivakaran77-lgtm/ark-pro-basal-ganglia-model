@@ -48,7 +48,7 @@ The model parameters were selected based on experimental and computational liter
 
 ## Single-Neuron Modelling and Validation
 
-Separate models were developed for the ARK and PRO neuronal populations.
+Separate models were developed for the ARK and PRO neuronal populations using the adaptive exponential integrate-and-fire (AdEx) framework.
 
 The final models reproduced distinct firing behaviours:
 
@@ -57,14 +57,28 @@ The final models reproduced distinct firing behaviours:
 | **Prototypic (PRO)** | Tonic spiking |
 | **Arkypallidal (ARK)** | Delayed accelerating firing |
 
-The project also examined the **frequency–current (F-I) relationship** of the two populations.
+### AdEx modelling
 
-The simulated populations showed distinct excitability profiles:
+The AdEx framework was used to reproduce the distinct electrophysiological properties of the two GPe neuronal populations.
 
-- PRO neurons exhibited a comparatively steep F-I relationship and higher firing rates with increasing input current.
-- ARK neurons showed a higher current threshold and firing-frequency adaptation.
+![AdEx model and neuronal firing](figures/adex_model.png)
 
-These differences were consistent with the experimentally informed characteristics used to construct the models.
+### Model validation
+
+The ARK and PRO models were evaluated against experimentally informed firing characteristics.
+
+![Single-neuron model validation](figures/single_neuron_validation.png)
+
+### Frequency–Current (F-I) relationship
+
+The two populations showed distinct excitability profiles.
+
+- **PRO neurons:** a steeper F-I relationship and higher firing rates with increasing input current.
+- **ARK neurons:** a shallower F-I relationship with a higher current threshold and firing-frequency adaptation.
+
+The F-I data presented in the project showed increasing firing rates with increasing input current for both populations, with substantially higher firing rates in the PRO model.
+
+![Frequency-current relationship](figures/fi_relationship.png)
 
 ## ARK and PRO Connectivity
 
